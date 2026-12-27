@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<style>body{font:16px system-ui;max-width:640px;margin:auto;padding:16px}input,button{font:inherit;padding:8px;margin:3px}li{margin:8px 0;overflow-wrap:anywhere}</style>
+<h1>Admin</h1><input id="pw" type="password" placeholder="Admin password"><button id="load">Open or refresh</button><p id="msg"></p>
+<h2>Money (rand)</h2><input id="amount" type="number" step="0.01" min="0.01" placeholder="Amount"><input id="who" placeholder="Who paid, or what you paid for">
+<button id="moneyIn">Add income</button><button id="moneyOut">Add expense</button><p id="total"></p><ul id="ledger"></ul>
+<h2>Mentor applications and mentors</h2><ul id="mentors"></ul>
+<h2>New licence key</h2><input id="note" placeholder="Payment note"><input id="mentor" placeholder="Mentor email (optional)"><button id="create">Create key</button>
+<h2>Users</h2><ul id="users"></ul><h2>Licences</h2><ul id="licences"></ul>
+<script>
+const row = (text, ...actions) => {
+  const li = document.createElement('li'); li.textContent = text + ' ';
+  for (const [label, fn] of actions) { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; li.append(b); }
+  return li;
+};
+async function call(path, data = {}) {
+  const d = await (await fetch('/admin/' + path, { method: 'POST', headers: { 'x-admin': pw.value }, body: JSON.stringify(data) })).json();
+  msg.textContent = d.error || ''; if (d.error) return;
+  const sum = type => d.money.filter(x => x.type === type).reduce((t, x) => t + x.cents, 0);
+  const R = c => 'R' + (c / 100).toFixed(2);
+  total.textContent = `Income ${R(sum('in'))}, expenses ${R(sum('out'))}, left over ${R(sum('in') - sum('out'))}`;
+  ledger.replaceChildren(...d.money.slice().reverse().map(x => row(`${new Date(x.time).toLocaleDateString()} ${x.type === 'in' ? '+' : '-'}${R(x.cents)} ${x.who}`)));
+  const set = (status, email) => () => call('mentor', { mentor: email, status });
+  mentors.replaceChildren(...d.mentors.map(m => row(`${m.name}, ${m.email} (${m.status}), free keys used: ${m.made}, ${m.paidUntil > Date.now() ? 'paid until ' + new Date(m.paidUntil).toLocaleDateString() : 'not subscribed'}`,
+    ...(m.status === 'approved' ? [['Suspend', set('suspended', m.email)], ['Add 30 days paid', () => call('subscribe', { mentor: m.email })]] : [['Approve', set('approved', m.email)], ['Reject', set('rejected', m.email)]]))));
+  users.replaceChildren(...d.users.map(u => row(`${u.email}: ${u.licence}`, ['Delete', (e) => {
+    if (e.target.textContent === 'Delete') e.target.textContent = 'Tap again to delete';
+    else call('delete-user', { email: u.email });
+  }])));
+  licences.replaceChildren(...Object.entries(d.licences).map(([k, l]) => row(`${k}, ${l.note || 'no note'}, mentor: ${l.mentor || 'none'}, user: ${l.owner || 'none'}`,
+    [l.active ? 'Switch off' : 'Switch on', () => call('toggle', { key: k })])));
+}
+const addMoney = async type => { await call('money', { type, amount: amount.value, who: who.value }); if (!msg.textContent) amount.value = who.value = ''; };
+moneyIn.onclick = () => addMoney('in'); moneyOut.onclick = () => addMoney('out');
+load.onclick = () => call('overview');
+create.onclick = () => call('create', { note: note.value, mentor: mentor.value });
+</script>

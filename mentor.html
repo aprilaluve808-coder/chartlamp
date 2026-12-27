@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mentors</title>
+<style>body{font:16px system-ui;max-width:480px;margin:auto;padding:16px}input,textarea,button{font:inherit;padding:8px;margin:4px 0;width:100%;box-sizing:border-box}</style>
+<h1>Mentors</h1><input id="name" placeholder="Your name (to apply)"><input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password">
+<button id="apply">Apply</button><button id="login">Log in or refresh</button><p id="msg"></p>
+<button id="generate">Generate licence key</button><ul id="keys" style="overflow-wrap:anywhere"></ul>
+<textarea id="text" maxlength="300" placeholder="Signal for your students"></textarea><button id="send">Send signal</button><ul id="list"></ul>
+<script>
+async function call(path, extra = {}) {
+  const d = await (await fetch(path, { method: 'POST', body: JSON.stringify({ name: name_.value, email: email.value, password: password.value, ...extra }) })).json();
+  msg.textContent = d.error || (d.students === undefined ? d.message : `${d.message} Active students: ${d.students}. Free keys left: ${d.freeLeft}. ${d.paidUntil ? 'Subscribed until ' + new Date(d.paidUntil).toLocaleDateString() : 'No active subscription.'}`);
+  if (d.keys) keys.replaceChildren(...d.keys.map(k => Object.assign(document.createElement('li'), { textContent: `${k.key}: ${k.active ? k.owner || 'not used yet' : 'switched off'}` })));
+  if (d.signals) list.replaceChildren(...d.signals.map(g => Object.assign(document.createElement('li'), { textContent: g.text })));
+  return d;
+}
+const name_ = document.getElementById('name');
+apply.onclick = () => call('/apply');
+login.onclick = () => call('/mentor');
+generate.onclick = () => call('/mentor', { generate: true });
+send.onclick = async () => { if (!(await call('/mentor', { text: text.value })).error) text.value = ''; };
+</script>
