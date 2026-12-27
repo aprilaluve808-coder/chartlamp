@@ -9,7 +9,7 @@ const hash=(p,s)=>crypto.scryptSync(p,s,32).toString('hex');
 const limit=(k,max,ms)=>{const n=Date.now(),a=(used.get(k)||[]).filter(t=>n-t<ms);a.push(n);used.set(k,a);return a.length<=max;};
 const fail=(code,msg)=>{throw Object.assign(new Error(msg),{code});};
 const active=k=>db.licences[k]?.active;
-const files={'/':['index.html','text/html'],'/admin':['admin.html','text/html'],'/mentor':['mentor.html','text/html'],'/manifest.json':['manifest.json','application/manifest+json'],'/icon.svg':['icon.svg','image/svg+xml']};
+const files={'/':['index.html','text/html'],'/admin':['admin.html','text/html'],'/mentor':['mentor.html','text/html'],'/manifest.json':['manifest.json','application/manifest+json'],'/icon.svg':['icon.svg','image/svg+xml'],'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png']};
 
 async function scan(image,type){
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':KEY,'anthropic-version':'2023-06-01','content-type':'application/json'},

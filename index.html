@@ -1,33 +1,54 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ChartLamp</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg">
-<style>
-body{margin:0;background:#10263a;color:#eef4f8;font:16px/1.5 system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:24px}
-h1{margin:0 0 4px;font-size:2rem}
-input,button{font:inherit;padding:10px;border-radius:6px;border:1px solid #6d8aa3;box-sizing:border-box;width:100%;margin:6px 0}
-button{background:#f2c14e;color:#10263a;border:0;font-weight:700;cursor:pointer}
-button:disabled{opacity:.5}
-img{max-width:100%}
-#out{white-space:pre-wrap;background:#1b3650;padding:16px;border-radius:6px}
-#out:empty{display:none}
-small{color:#b7cbdc}
-</style></head><body><main>
-<h1>ChartLamp</h1><p>Upload a chart screenshot to get a plain-language reading.</p>
+<title>ChartLamp</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#0a0f1e">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#111a33;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+.top{background:linear-gradient(135deg,#1d4ed8,#0b1437);color:#fff;padding:18px 20px;display:flex;gap:12px;align-items:center;font-size:1.3rem;font-weight:700}
+.top img{width:40px;height:40px;border-radius:10px;box-shadow:0 0 0 1px #ffffff40}
+main{max-width:520px;margin:auto;padding:20px 16px}
+.card,#auth{background:#fff;border:1px solid #e3e8f2;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px #0b14370d}
+h1,h2{margin:0 0 10px;line-height:1.2}h1{font-size:1.5rem}h2{font-size:1.1rem}
+label{display:block;font-size:.9rem;font-weight:600;margin-top:8px}
+input,textarea,button{font:inherit;width:100%;padding:12px 14px;margin:6px 0;border-radius:10px;border:1px solid #cbd3e3;background:#fff;color:#111a33}
+button{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.1)}button:disabled{opacity:.5}
+#signup,#list,#apply,li button{background:#fff;color:#1d4ed8}
+li button{width:auto;padding:4px 12px;margin:4px 4px 0 0}
+ul{list-style:none;padding:0;overflow-wrap:anywhere}li{padding:10px 0;border-top:1px solid #e3e8f2}
+img{max-width:100%}a{color:#1d4ed8}small{color:#5b6785}
+#out,#msg{font-weight:600;white-space:pre-wrap}#preview{border-radius:10px}
+[hidden]{display:none!important}
+</style><style>
+body{background:#0a0f1e;color:#e8edf7}
+.top{background:#0a0f1e;border-bottom:1px solid #1d2842}
+main{padding-bottom:100px}
+.card,#auth{background:#121a2e;border-color:#1d2842;box-shadow:none}
+input,textarea{background:#0a0f1e;border-color:#2a3759;color:#e8edf7}
+input:focus{outline:2px solid #fbbf24;border-color:transparent}
+button{background:#fbbf24;border-color:#fbbf24;color:#0a0f1e}
+#signup{background:transparent;color:#fbbf24}a{color:#fbbf24}small{color:#8e9bb8}
+h1{font-size:1.8rem}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#121a2e;border-top:1px solid #1d2842;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:transparent;border:0;color:#8e9bb8;font-size:.9rem;margin:0}
+nav button.on{color:#fbbf24;background:#fbbf2418}
+.card[data-off]{display:none}
+</style></head><body><header class="top"><img src="/icon.svg" alt="">ChartLamp</header><main>
+<h1>Read your charts with confidence</h1><p>Upload a chart screenshot to get a plain-language reading.</p>
 <section id="auth">
 <label>Email<input id="email" type="email"></label><label>Password<input id="password" type="password"></label>
 <label>Licence key (new accounts)<input id="licence"></label>
 <button id="login">Log in</button><button id="signup">Create account</button><p><a href="/mentor" style="color:inherit">Apply to be a mentor</a></p></section>
-<section id="app" hidden><p>Your licence key: <b id="mine"></b></p>
+<section id="app" hidden><div class="card"><h2>Chart scanner</h2><p>Your licence key: <b id="mine"></b></p>
 <label>Chart image<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <img id="preview" alt="" hidden>
 <button id="go">Scan chart</button>
 <button id="install" hidden>Install app</button>
 <div id="scanOut"></div>
-<h2>Mentor signals</h2><ul id="signals"></ul>
-<h2>Robot builder</h2><p>Buys when the fast average crosses above the slow one and sells on the opposite cross. Demo accounts only.</p>
+</div><div class="card"><h2>Mentor signals</h2><ul id="signals"></ul>
+</div><div class="card"><h2>Robot builder</h2><p>Buys when the fast average crosses above the slow one and sells on the opposite cross. Demo accounts only.</p>
 <label>Fast average<input id="fast" type="number" value="10"></label><label>Slow average<input id="slow" type="number" value="30"></label>
 <label>Lot size<input id="lot" type="number" step="0.01" value="0.01"></label><label>Stop loss (points)<input id="sl" type="number" value="300"></label>
-<label>Take profit (points)<input id="tp" type="number" value="600"></label><button id="saveBot">Save robot</button></section>
+<label>Take profit (points)<input id="tp" type="number" value="600"></label><button id="saveBot">Save robot</button></div></section>
 <div id="out" aria-live="polite"></div>
 <p><small>For learning only, not financial advice. The reading can be wrong and trading can lose you money.</small></p>
 </main><script>
@@ -77,4 +98,11 @@ $('go').onclick = async () => {
 };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; $('install').hidden = false; });
 $('install').onclick = () => { prompt_.prompt(); $('install').hidden = true; };
+</script><nav id="nav" hidden><button class="on">Scanner</button><button>Signals</button><button>Robot</button></nav>
+<script>
+const cards = [...document.querySelectorAll('#app .card')], tabs = [...document.querySelectorAll('#nav button')];
+const show = n => { cards.forEach((c, i) => c.toggleAttribute('data-off', i !== n)); tabs.forEach((t, i) => t.classList.toggle('on', i === n)); };
+tabs.forEach((t, i) => t.onclick = () => show(i)); show(0);
+new MutationObserver(() => { nav.hidden = app.hidden; }).observe(app, { attributes: true });
+const app_ = app; nav.hidden = app_.hidden;
 </script></body></html>
